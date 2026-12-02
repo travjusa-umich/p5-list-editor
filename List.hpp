@@ -18,56 +18,107 @@ public:
 
   //EFFECTS:  returns true if the list is empty
   bool empty() const {
-    assert(false);
+    if (sizeCounter == 0) {
+      return true;
+    }
+    return false;
   }
 
   //EFFECTS: returns the number of elements in this List
   //HINT:    Traversing a list is really slow. Instead, keep track of the size
   //         with a private member variable. That's how std::list does it.
   int size() const {
-    assert(false);
+    return sizeCounter;
   }
 
   //REQUIRES: list is not empty
   //EFFECTS: Returns the first element in the list by reference
   T & front() {
-    assert(false);
+    assert(first);
+    return first->datum;
   }
 
   //REQUIRES: list is not empty
   //EFFECTS: Returns the last element in the list by reference
   T & back() {
-    assert(false);
+    assert(first);
+    return last->datum;
   }
 
   //EFFECTS:  inserts datum into the front of the list
   void push_front(const T &datum) {
-    assert(false);
+    Node *n = new Node;
+    n->datum = datum;
+    n->prev = nullptr;
+    if (empty()) {
+      n->next = nullptr;
+      first = n;
+      last = n;
+    } else {
+      n->next = first;
+      first->prev = n;
+      first = n;
+    }
+    ++sizeCounter;
   }
 
   //EFFECTS:  inserts datum into the back of the list
   void push_back(const T &datum) {
-    assert(false);
+    Node *n = new Node;
+    n->datum = datum;
+    n->next = nullptr;
+    if (empty()) {
+      n->prev = nullptr;
+      first = n;
+      last = n;
+    } else {
+      n->prev = last;
+      last->next = n;
+      last = n;
+    }
+    ++sizeCounter;
   }
 
   //REQUIRES: list is not empty
   //MODIFIES: invalidates all iterators to the removed element
   //EFFECTS:  removes the item at the front of the list
   void pop_front() {
-    assert(false);
+    assert(!empty());
+    Node *ptr = first; // temp variable so we can delete the old "box"
+    if (first == last) {
+      first = nullptr;
+      last = nullptr;
+    } else {
+      first = first->next;
+      first->prev = nullptr;
+    }
+    delete ptr;
+    --sizeCounter;
   }
 
   //REQUIRES: list is not empty
   //MODIFIES: invalidates all iterators to the removed element
   //EFFECTS:  removes the item at the back of the list
   void pop_back() {
-    assert(false);
+    assert(!empty());
+    Node *ptr = last;
+    if (first == last) {
+      first = nullptr;
+      last = nullptr;
+    } else {
+      last = last->prev;
+      last->next = nullptr;
+    }
+    delete ptr;
+    --sizeCounter;
   }
 
   //MODIFIES: invalidates all iterators to the removed elements
   //EFFECTS:  removes all items from the list
   void clear() {
-    assert(false);
+    while(!empty()) {
+      pop_front();
+    }
   }
 
   // You should add in a default constructor, destructor, copy constructor,
@@ -105,7 +156,14 @@ private:
 
   //REQUIRES: list is empty
   //EFFECTS:  copies all nodes from other to this
-  void copy_all(const List<T> &other);
+  void copy_all(const List<T> &other) {
+    assert(empty());
+    Node *curr = other.first;
+    while(curr) {
+      push_back(curr->datum);
+      curr = curr->next;
+    }
+  }
 
   Node *first;   // points to first Node in list, or nullptr if list is empty
   Node *last;    // points to last Node in list, or nullptr if list is empty
@@ -152,23 +210,28 @@ public:
     // sufficient to meet these requirements.
 
     T & operator*() const {
-      assert(false);
+      assert(node_ptr);
+      return node_ptr->datum;
     }
-
+    // Prefix
     Iterator & operator++() {
-      assert(false);
+      assert(node_ptr);
+      node_ptr = node_ptr->next;
+      return *this;
     }
-
+    // Postfix
     Iterator operator++(int) {
-      assert(false);
+      Iterator copy = *this;
+      operator++();
+      return copy;
     }
 
-    bool operator==(const Iterator & it) const {
-      assert(false);
+    bool operator==(const Iterator & other) const {
+      return (list_ptr == other.list_ptr && node_ptr == other.node_ptr);
     }
 
-    bool operator!=(const Iterator & it) const {
-      assert(false);
+    bool operator!=(const Iterator & other) const {
+      return !(*this == other);
     }
 
 
@@ -227,7 +290,7 @@ public:
 
 
     // add any friend declarations here
-    friend List::List();
+    friend class List;
 
     // construct an Iterator at a specific position in the given List
     Iterator(const List *lp, Node *np) 
@@ -238,12 +301,12 @@ public:
 
   // return an Iterator pointing to the first element
   Iterator begin() const {
-    assert(false);
+    return Iterator(this, first);
   }
 
   // return an Iterator pointing to "past the end"
   Iterator end() const {
-    assert(false);
+    return Iterator(this, nullptr);
   }
 
   //REQUIRES: i is a valid, dereferenceable iterator associated with this list
