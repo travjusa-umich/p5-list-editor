@@ -143,7 +143,7 @@ public:
   }
 
   ~List() {
-    assert(false);
+    clear();
   }
 
 private:
@@ -315,14 +315,47 @@ public:
   //         Returns An iterator pointing to the element that followed the
   //         element erased by the function call
   Iterator erase(Iterator i) {
-    assert(false);
+    assert(i.node_ptr);
+    Node *nxt = i.node_ptr->next;
+    Node *curr = i.node_ptr;
+    Node *before = i.node_ptr->prev;
+    if (i.node_ptr == first) {
+      pop_front();
+    } else if (i.node_ptr == last) {
+      pop_back();
+    } else {
+      before->next = nxt;
+      nxt->prev = before;
+      delete curr;
+      --sizeCounter;
+    }
+
+    return Iterator(this, nxt);
+    
   }
 
   //REQUIRES: i is a valid iterator associated with this list
   //EFFECTS: Inserts datum before the element at the specified position.
   //         Returns an iterator to the the newly inserted element.
   Iterator insert(Iterator i, const T &datum) {
-    assert(false);
+    if (i.node_ptr == nullptr) {
+      push_back(datum);
+      return Iterator(this, last);
+    } else if (i.node_ptr == first) {
+        push_front(datum);
+        return Iterator(this, first);
+    } else {
+        Node *curr = i.node_ptr;
+        Node *before = i.node_ptr->prev;
+        Node *new_n = new Node;
+        new_n->datum = datum;
+        new_n->prev = before;
+        new_n->next = curr;
+        before->next = new_n;
+        curr->prev = new_n;
+        ++sizeCounter;
+        return Iterator(this, new_n);
+    }
   }
 
 };//List
