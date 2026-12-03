@@ -2,12 +2,6 @@
 #include <cassert>
 
 
-
-
-
-
-
-
 //EFFECTS: Creates an empty text buffer. Its cursor is at the past-the-end
 //         position, with row 1, column 0, and index 0.
 TextBuffer::TextBuffer()

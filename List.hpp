@@ -125,7 +125,7 @@ public:
   // and overloaded assignment operator, if appropriate. If these operations
   // will work correctly without defining these, you should omit them. A user
   // of the class must be able to create, copy, assign, and destroy Lists.
-  // Travis note: add these ctor, dtor, c ctor for the list class. Note the word default.
+  // Travis note: add these ctor, dtor, c ctor for the list class. 
 
   List()
     : first(nullptr), last(nullptr), sizeCounter(0) {}
